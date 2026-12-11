@@ -1,0 +1,34 @@
+name: sticky
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  sticky:
+    runs-on: ubuntu-latest
+    steps:
+      - run: printf '## component report\n\nposted by v3.0.5\n' > /tmp/component-comment.md
+      - name: v3 creates (main branch state)
+        continue-on-error: true
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: component-versions-report
+          path: /tmp/component-comment.md
+      - run: printf '## component report\n\nupdated by v4.0.0 run %s\n' "$GITHUB_RUN_ID" > /tmp/component-comment.md
+      - name: v4 updates the v3 comment (PR state)
+        id: v4
+        continue-on-error: true
+        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
+        with:
+          header: component-versions-report
+          path: /tmp/component-comment.md
+      - run: echo "v4 outcome=${{ steps.v4.outcome }} prev=${{ steps.v4.outputs.previous_comment_id }} created=${{ steps.v4.outputs.created_comment_id }}"
+      - run: printf '| a | b |\n|---|---|\n| x | $& $$ y |\n' > report.md
+      - name: v4 fresh header (image-size-report)
+        id: v4b
+        continue-on-error: true
+        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
+        with:
+          header: image-size-report
+          path: report.md
+      - run: echo "v4b outcome=${{ steps.v4b.outcome }}"
